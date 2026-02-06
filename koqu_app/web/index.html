@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="KOqu Кітапхана">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="KOqu">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <meta name="theme-color" content="#2D3250">
+  <meta name="application-name" content="KOqu">
+  <link rel="icon" type="image/png" href="favicon.png"/>
+  <title>KOqu Кітапхана</title>
+  <link rel="manifest" href="manifest.json">
+  
+  <!-- Простые стили для логина -->
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background-color: #F6F5F2;
+    }
+
+    #flutter-app {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* PDF Viewer будет создан динамически */
+    #pdf-viewer-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: white;
+      z-index: 9999;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- Только Flutter приложение -->
+  <div id="flutter-app"></div>
+
+  <script src="flutter_bootstrap.js" async></script>
+
+  <script>
+    // Минимальный JavaScript для работы с PDF
+    function showPdfViewer(url, title) {
+      console.log('📄 Открываем PDF:', url);
+      
+      // Создаем overlay если его нет
+      let overlay = document.getElementById('pdf-viewer-overlay');
+      if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.id = 'pdf-viewer-overlay';
+        overlay.style.position = 'fixed';
+        overlay.style.top = '0';
+        overlay.style.left = '0';
+        overlay.style.width = '100vw';
+        overlay.style.height = '100vh';
+        overlay.style.background = 'white';
+        overlay.style.zIndex = '9999';
+        document.body.appendChild(overlay);
+      }
+      
+      // Создаем iframe
+      const iframe = document.createElement('iframe');
+      iframe.style.width = '100%';
+      iframe.style.height = '100%';
+      iframe.style.border = 'none';
+      iframe.src = url;
+      
+      // Очищаем overlay и добавляем iframe
+      overlay.innerHTML = '';
+      overlay.appendChild(iframe);
+      
+      // Показываем overlay
+      overlay.style.display = 'block';
+      
+      // Добавляем кнопку закрытия
+      const closeBtn = document.createElement('button');
+      closeBtn.innerHTML = '×';
+      closeBtn.style.position = 'absolute';
+      closeBtn.style.top = '10px';
+      closeBtn.style.right = '10px';
+      closeBtn.style.zIndex = '10000';
+      closeBtn.style.background = '#2D3250';
+      closeBtn.style.color = 'white';
+      closeBtn.style.border = 'none';
+      closeBtn.style.width = '40px';
+      closeBtn.style.height = '40px';
+      closeBtn.style.borderRadius = '50%';
+      closeBtn.style.fontSize = '24px';
+      closeBtn.style.cursor = 'pointer';
+      closeBtn.onclick = function() {
+        hidePdfViewer();
+        if (window.flutterPDFCallback) {
+          window.flutterPDFCallback('closed');
+        }
+      };
+      overlay.appendChild(closeBtn);
+      
+      return true;
+    }
+    
+    function hidePdfViewer() {
+      const overlay = document.getElementById('pdf-viewer-overlay');
+      if (overlay) {
+        overlay.style.display = 'none';
+      }
+    }
+    
+    // Экспортируем функции
+    window.pdfViewer = {
+      show: showPdfViewer,
+      hide: hidePdfViewer
+    };
+    
+    window.flutterPDFCallback = null;
+    
+    console.log('✅ Минимальный PDF Viewer готов');
+  </script>
+</body>
+</html>
